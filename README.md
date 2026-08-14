@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Maren — Clothing Brand Store (Demo)
 
-## Getting Started
+A full-stack e-commerce demo for a fictional clothing brand, built with Next.js, Prisma (SQLite), Auth.js, and Stripe Checkout (test mode).
 
-First, run the development server:
+## Stack
+
+- **Next.js** (App Router, TypeScript, Tailwind)
+- **Prisma 7** + SQLite (file-based DB, `prisma/dev.db`)
+- **Auth.js (NextAuth v5)** — email/password accounts, JWT sessions
+- **Stripe Checkout** — real checkout flow in **test mode** (no live charges)
+- **Zustand** — persisted client-side cart
+
+## Getting started
 
 ```bash
+npm install
+npx prisma migrate dev   # creates/updates dev.db
+npx prisma db seed       # loads 18 demo products
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Enabling checkout (Stripe test mode)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Create a free account at https://dashboard.stripe.com (no business verification needed for test mode).
+2. Go to **Developers → API keys** and copy your **test** keys.
+3. Fill in `.env`:
+   ```
+   STRIPE_SECRET_KEY="sk_test_..."
+   NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY="pk_test_..."
+   ```
+4. Restart `npm run dev`. Use Stripe's [test card `4242 4242 4242 4242`](https://docs.stripe.com/testing), any future expiry, any CVC.
 
-## Learn More
+Without keys set, the site still works fully (browsing, cart, accounts) — only the final "Checkout" click will show a message explaining the keys are missing.
 
-To learn more about Next.js, take a look at the following resources:
+## What's implemented
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Product catalog (Women / Men / Accessories) with category filters and sorting
+- Product detail pages with size/color selection
+- Persistent cart (localStorage)
+- Email/password accounts (register, login, sessions)
+- Stripe Checkout session creation with server-side price verification
+- Order history per account, order confirmation page
+- Shipping address collection via Stripe Checkout
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Product photos
 
-## Deploy on Vercel
+Product images are free-license stock photography from Unsplash (`public/products/`), reused across products by category — they are not real photos of "Maren" products since Maren is a fictional demo brand. Swap in real product photography before using this for an actual store.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Not implemented (out of scope for this demo)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Admin panel for managing products/orders (products are seeded via `prisma/seed.ts`)
+- Email delivery (order confirmations are shown on-screen only)
+- Stripe webhooks (order status is confirmed by verifying the session on the success page instead)
